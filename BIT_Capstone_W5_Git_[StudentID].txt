@@ -1,0 +1,26 @@
+BIT Capstone Week 5 Submission
+Project: Multi-Talent - AI-Powered Multi-Platform Social Media Management and Automation System
+Student: Mohammad Abdullah Zahid
+Student ID: [REPLACE WITH STUDENT ID]
+
+Public Git Repository URL:
+[CREATE A PUBLIC GITHUB/GITLAB REPOSITORY, PUSH THIS PROJECT, AND PASTE THE URL HERE]
+
+3-5 Minute Demonstration Video URL:
+[RECORD AND UPLOAD THE DEMONSTRATION VIDEO, THEN PASTE THE SHAREABLE URL HERE]
+
+Demonstration checklist:
+1. Show repository structure and .env.example.
+2. Start PostgreSQL with Docker Compose.
+3. Run Prisma Client generation and database migration.
+4. Run the seed script and show the inserted demo records.
+5. Start the Express API and show GET /api/health.
+6. Log in with the seeded demo account and show the JWT response.
+7. Use the JWT to call GET /api/posts and show the seeded post.
+8. Create a post using POST /api/posts and show the returned record.
+
+Local demo credentials:
+Email: demo@multitalent.local
+Password: DemoPass123!
+
+The repository and video links are placeholders until the project is pushed and the video is recorded. The seeded Instagram account is demonstration metadata only; no real social-platform OAuth connection or publishing is performed by this foundation build.
