@@ -1,0 +1,2 @@
+import { Router } from "express";import { prisma } from "../db";import { AuthRequest,authenticate } from "../middleware/auth";
+const r=Router();r.use(authenticate);r.get("/current",async(req:AuthRequest,res,next)=>{try{const data=await prisma.workspace.findFirst({where:{id:req.user!.workspaceId},include:{memberships:{include:{user:{select:{id:true,name:true,email:true}}}},accounts:{select:{id:true,platform:true,accountName:true,connectedAt:true}}}});if(!data)return res.status(404).json({error:"Workspace not found"});res.json({data})}catch(e){next(e)}});export default r;

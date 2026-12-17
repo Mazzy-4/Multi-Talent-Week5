@@ -1,0 +1,3 @@
+import express from "express";import cors from "cors";import helmet from "helmet";
+import auth from "./routes/auth";import posts from "./routes/posts";import workspaces from "./routes/workspaces";import schedules from "./routes/schedules";import {notFound,errorHandler} from "./middleware/errors";
+export const app=express();app.use(helmet());app.use(cors({origin:process.env.CORS_ORIGIN?.split(",")||true}));app.use(express.json({limit:"1mb"}));app.get("/api/health",(_q,s)=>s.json({status:"ok",service:"multi-talent-api"}));app.use("/api/auth",auth);app.use("/api/posts",posts);app.use("/api/workspaces",workspaces);app.use("/api/schedules",schedules);app.use(notFound);app.use(errorHandler);
