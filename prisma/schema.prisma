@@ -1,0 +1,120 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum MemberRole { OWNER ADMIN EDITOR APPROVER VIEWER }
+enum PostStatus { IDEA DRAFT IN_REVIEW APPROVED SCHEDULED PUBLISHED REJECTED }
+enum Platform { INSTAGRAM FACEBOOK LINKEDIN }
+enum JobStatus { PENDING PROCESSING COMPLETED FAILED CANCELLED }
+enum ApprovalStatus { PENDING APPROVED REJECTED }
+model User {
+ id String @id @default(uuid()) @db.Uuid
+ name String
+ email String @unique
+ passwordHash String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ memberships Membership[]
+ createdPosts ContentPost[] @relation("PostCreator")
+ approvals Approval[] @relation("ApprovalActor")
+ auditEvents AuditEvent[]
+}
+model Workspace {
+ id String @id @default(uuid()) @db.Uuid
+ name String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ memberships Membership[]
+ accounts SocialAccount[]
+ posts ContentPost[]
+ jobs ScheduleJob[]
+ auditEvents AuditEvent[]
+}
+model Membership {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ workspaceId String @db.Uuid
+ role MemberRole @default(EDITOR)
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+ @@unique([userId,workspaceId])
+ @@index([workspaceId,role])
+}
+model SocialAccount {
+ id String @id @default(uuid()) @db.Uuid
+ workspaceId String @db.Uuid
+ platform Platform
+ accountName String
+ platformAccountId String
+ tokenCiphertext String?
+ connectedAt DateTime @default(now())
+ workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+ jobs ScheduleJob[]
+ @@unique([workspaceId,platform,platformAccountId])
+ @@index([workspaceId,platform])
+}
+model ContentPost {
+ id String @id @default(uuid()) @db.Uuid
+ workspaceId String @db.Uuid
+ creatorId String @db.Uuid
+ title String
+ body String
+ hashtags String[] @default([])
+ status PostStatus @default(DRAFT)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+ creator User @relation("PostCreator", fields:[creatorId], references:[id], onDelete:Restrict)
+ approvals Approval[]
+ jobs ScheduleJob[]
+ @@index([workspaceId,status,updatedAt])
+}
+model Approval {
+ id String @id @default(uuid()) @db.Uuid
+ postId String @db.Uuid
+ actorId String @db.Uuid
+ status ApprovalStatus
+ comment String?
+ createdAt DateTime @default(now())
+ post ContentPost @relation(fields:[postId], references:[id], onDelete:Cascade)
+ actor User @relation("ApprovalActor", fields:[actorId], references:[id], onDelete:Restrict)
+ @@index([postId,createdAt])
+}
+model ScheduleJob {
+ id String @id @default(uuid()) @db.Uuid
+ workspaceId String @db.Uuid
+ postId String @db.Uuid
+ socialAccountId String @db.Uuid
+ scheduledAt DateTime
+ timezone String @default("UTC")
+ status JobStatus @default(PENDING)
+ attempts Int @default(0)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+ post ContentPost @relation(fields:[postId], references:[id], onDelete:Cascade)
+ socialAccount SocialAccount @relation(fields:[socialAccountId], references:[id], onDelete:Restrict)
+ attemptsLog PublishAttempt[]
+ @@index([status,scheduledAt])
+ @@index([workspaceId,scheduledAt])
+}
+model PublishAttempt {
+ id String @id @default(uuid()) @db.Uuid
+ jobId String @db.Uuid
+ startedAt DateTime @default(now())
+ result String
+ providerRef String?
+ safeErrorCode String?
+ job ScheduleJob @relation(fields:[jobId], references:[id], onDelete:Cascade)
+ @@index([jobId,startedAt])
+}
+model AuditEvent {
+ id String @id @default(uuid()) @db.Uuid
+ workspaceId String @db.Uuid
+ actorId String? @db.Uuid
+ action String
+ entityRef String
+ createdAt DateTime @default(now())
+ workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+ actor User? @relation(fields:[actorId], references:[id], onDelete:SetNull)
+ @@index([workspaceId,createdAt])
+}
